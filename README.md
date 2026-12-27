@@ -1,4 +1,4 @@
-# Hebra
+# AnVai
 
 Estudio de imagen, vídeo, audio y 3D sobre [MuAPI](https://muapi.ai). Cada idea es un hilo: creas una pieza y sigues cosiendo desde ella (animarla, mejorarla, editarla) sin perder los pasos anteriores.
 
@@ -19,6 +19,10 @@ npm run dev
 Abre http://localhost:3000, pulsa **Conectar MuAPI** y pega tu clave de [muapi.ai/access-keys](https://muapi.ai/access-keys). La cuenta necesita saldo para crear, subir archivos y usar el asistente.
 
 La clave se guarda en una cookie `httpOnly` del navegador. No hay clave en el servidor ni en el código, así que cada persona que use la app gasta su propio saldo.
+
+### Probar sin clave ni saldo
+
+El **modo de prueba** (en la pantalla inicial o en Ajustes) muestra el resultado de ejemplo que MuAPI publica de cada modelo. Sirve para conocer la app: no usa tu prompt, y el asistente y las subidas siguen necesitando saldo.
 
 ## Límites
 

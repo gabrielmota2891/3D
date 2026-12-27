@@ -66,6 +66,8 @@ export type Job = {
   finishedAt?: number;
   cost?: number;
   favorite?: boolean;
+  /** Resultado de ejemplo publicado por MuAPI, no creado con el prompt del usuario. */
+  sample?: boolean;
 };
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -80,4 +82,4 @@ export type Draft = {
   parent?: string;
 };
 
-export type Prefs = { llm: string; unfiltered: boolean; theme: "system" | "light" | "dark" };
+export type Prefs = { llm: string; unfiltered: boolean; practice: boolean; theme: "system" | "light" | "dark" };

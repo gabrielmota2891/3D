@@ -61,6 +61,7 @@ main { display: grid; grid-template-columns: minmax(400px, 46fr) 54fr; min-heigh
 .mesa-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.25rem; flex-wrap: wrap }
 .from { display: flex; align-items: center; gap: .6rem; color: var(--soft); font-size: .9375rem }
 .from img, .from video { width: 2.25rem; height: 2.25rem; object-fit: cover; border-radius: 4px; border: 2px solid var(--dye) }
+.practice { display: flex; justify-content: space-between; align-items: center; gap: .25rem 1rem; background: var(--ground); border-radius: 8px; padding: .5rem .9rem; font-size: .9375rem }
 .phrase { font-size: clamp(1.6rem, 2.5vw, 2.3rem); line-height: 1.32; font-weight: 420; letter-spacing: -.025em; text-wrap: pretty }
 .token { display: inline; text-align: left; color: var(--dye); font-weight: 720; letter-spacing: inherit; line-height: 1.2; border-bottom: .09em dashed var(--dye); transition: background .15s, color .4s }
 .token:hover, .token[aria-expanded="true"] { background: var(--dye); color: var(--on-dye) }
@@ -138,8 +139,8 @@ button.piece:hover { box-shadow: 0 0 0 3px var(--dye) } .piece[data-active] { bo
 .piece em, .piece i { position: absolute; top: .5rem; font-style: normal; background: rgb(16 22 21 / .82); color: #fff; border-radius: 4px; padding: .05rem .45rem; font-size: .8125rem; font-weight: 700 } .piece em { right: .5rem } .piece i { left: .5rem }
 .tail { margin-left: 0; padding-left: 4rem; min-height: 2.75rem; font-weight: 650; color: var(--dye); position: relative } .tail::before { content: ""; position: absolute; left: 0; width: 3.4rem; top: calc(50% - 1.5px); height: 3px; background: repeating-linear-gradient(90deg, var(--dye) 0 10px, transparent 10px 16px); opacity: .5 } .tail:hover::before { opacity: 1 }
 
-.blank { padding: clamp(2rem, 9vh, 7rem) clamp(1rem, 4vw, 4rem) 3rem } .blank h2 { font-size: clamp(2.4rem, 5vw, 4.25rem); line-height: 1; font-weight: 800; letter-spacing: -.045em; white-space: normal; text-wrap: balance } .blank > p { max-width: 46ch; margin: 1rem 0 2.5rem; font-size: 1.125rem; color: var(--soft) } .blank > small { display: block; margin-top: 1.5rem }
-.demo { max-width: 100% } .demo .piece[data-kind="ghost"] { width: 9.5rem; height: 7rem; background: none } .demo > .piece { max-width: 14rem } .demo > .piece img, .demo > .piece video { max-width: 14rem }
+.blank { padding: clamp(2rem, 9vh, 7rem) clamp(1rem, 4vw, 4rem) 3rem } .blank h2 { font-size: clamp(2.4rem, 5vw, 4.25rem); line-height: 1; font-weight: 800; letter-spacing: -.045em; white-space: normal; text-wrap: balance } .blank > p { max-width: 46ch; margin: 1rem 0 .75rem; font-size: 1.125rem; color: var(--soft) } .blank > small { display: block; margin-top: 1.5rem }
+.demo { max-width: 100%; margin-top: 2rem } .demo .piece[data-kind="ghost"] { width: 9.5rem; height: 7rem; background: none } .demo > .piece { max-width: 14rem } .demo > .piece img, .demo > .piece video { max-width: 14rem }
 
 .dialog { border: 0; padding: 0; background: var(--sheet); color: var(--ink); border-radius: 14px; width: min(38rem, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); box-shadow: var(--shade); overflow: hidden } .dialog::backdrop { background: rgb(8 12 11 / .6) }
 .dialog-in { padding: 1.25rem 1.5rem 1.5rem; max-height: calc(100dvh - 24px); overflow: auto; display: grid; gap: .9rem; align-content: start } .dialog header { display: flex; justify-content: space-between; align-items: center; gap: 1rem } .dialog h2 { font-size: 1.5rem; font-weight: 750; letter-spacing: -.03em; line-height: 1.15 } .dialog h3 { font-size: 1rem; font-weight: 700; margin-top: .6rem }

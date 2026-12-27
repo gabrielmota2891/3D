@@ -9,10 +9,12 @@ const words = (j: Job) => (typeof j.values.prompt === "string" && j.values.promp
 const matches = (n: Node, q: string, fav: boolean): boolean =>
   ((!fav || !!n.job.favorite) && `${words(n.job)} ${n.job.model} ${toolById(n.job.tool).label}`.toLowerCase().includes(q)) || n.children.some((c) => matches(c, q, fav));
 
-export function Strands({ jobs, active, sample, onOpen, onContinue }: {
+export function Strands({ jobs, active, sample, practice, onPractice, onOpen, onContinue }: {
   jobs: Job[];
   active?: string;
   sample?: { model: string; data: NonNullable<ModelDetail["sample"]> };
+  practice: boolean;
+  onPractice: () => void;
   onOpen: (j: Job) => void;
   onContinue: (j: Job) => void;
 }) {
@@ -21,7 +23,7 @@ export function Strands({ jobs, active, sample, onOpen, onContinue }: {
   const all = useMemo(() => buildStrands(jobs), [jobs]);
   const shown = all.filter((s) => s.roots.some((r) => matches(r, q.trim().toLowerCase(), fav)));
 
-  if (!jobs.length) return <Empty sample={sample} />;
+  if (!jobs.length) return <Empty sample={sample} practice={practice} onPractice={onPractice} />;
   return (
     <section className="strands" aria-label="Tus hilos">
       <header>
@@ -75,6 +77,7 @@ function Piece({ job, active, onOpen }: { job: Job; active: boolean; onOpen: (j:
       {job.status === "done" && out?.kind === "audio" && <><b>Audio</b><span>{words(job)}</span></>}
       {job.status === "done" && out?.kind === "text" && <span className="excerpt">{out.value}</span>}
       {job.status === "done" && out?.kind === "file" && <><b>Archivo 3D o ZIP</b><span>{words(job)}</span></>}
+      {job.sample && job.status === "done" && <em>Muestra</em>}
       {job.outputs.length > 1 && <em>{job.outputs.length}</em>}
       {job.favorite && <i aria-label="Favorita">★</i>}
     </button>
@@ -91,13 +94,14 @@ function Elapsed({ since }: { since: number }) {
   return <span>{s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`}</span>;
 }
 
-function Empty({ sample }: { sample?: { model: string; data: NonNullable<ModelDetail["sample"]> } }) {
+function Empty({ sample, practice, onPractice }: { practice: boolean; onPractice: () => void; sample?: { model: string; data: NonNullable<ModelDetail["sample"]> } }) {
   const [broken, setBroken] = useState<string>();
   const ok = sample && broken !== sample.data.url ? sample : undefined;
   return (
     <section className="strands blank" aria-label="Tus hilos">
       <h2>Una idea, un hilo.</h2>
       <p>Lo que crees aparecerá aquí. Desde cada pieza puedes seguir cosiendo: anímala, mejórala o cámbiala sin perder lo anterior.</p>
+      {!practice && <button type="button" className="quiet" onClick={onPractice}>Probar con muestras, sin clave ni saldo</button>}
       <div className="branch demo" aria-hidden>
         <div className="piece" data-kind={ok ? ok.data.kind : "ghost"}>
           {ok?.data.kind === "image" && <img src={ok.data.url} alt="" onError={() => setBroken(ok.data.url)} />}

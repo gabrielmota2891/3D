@@ -37,7 +37,7 @@ export function getDetail(name: string): Promise<ModelDetail> {
   return d;
 }
 
-const STORE = "hebra:v1";
+const STORE = "anvai:v1";
 export type Saved = { jobs: Job[]; chat: ChatMessage[]; prefs: Partial<Prefs>; draft?: Draft };
 
 export function loadSaved(): Saved {

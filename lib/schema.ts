@@ -83,7 +83,7 @@ export function normalizeDetail(raw: Raw): ModelDetail {
     const url = Array.isArray(p?.examples) ? p.examples[0] : undefined;
     if (typeof url === "string" && url.startsWith("https://")) {
       const kind = kindFromUrl(url);
-      if (kind !== "file") sample = { url, kind };
+      if (kind !== "file" || /\.glb($|\?)/i.test(url)) sample = { url, kind };
       break;
     }
   }

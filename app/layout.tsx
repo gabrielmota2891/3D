@@ -3,7 +3,7 @@ import "@fontsource-variable/bricolage-grotesque/standard.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Hebra",
+  title: "AnVai",
   description: "Estudio de imagen, vídeo, audio y 3D con todos los modelos de MuAPI.",
 };
 export const viewport: Viewport = {
@@ -16,7 +16,7 @@ export const viewport: Viewport = {
 };
 
 // Se aplica antes de pintar para que no haya un destello del tema equivocado.
-const THEME = `try{var t=(JSON.parse(localStorage.getItem("hebra:v1")||"{}").prefs||{}).theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+const THEME = `try{var t=(JSON.parse(localStorage.getItem("anvai:v1")||"{}").prefs||{}).theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

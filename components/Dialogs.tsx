@@ -93,6 +93,11 @@ export function Settings({ connected, prefs, onPrefs, onConnected, onClose }: {
           <button type="button" key={v} aria-pressed={prefs.theme === v} onClick={() => onPrefs({ theme: v })}>{l}</button>
         ))}
       </div>
+      <h3>Modo de prueba</h3>
+      <label className="check">
+        <input type="checkbox" checked={prefs.practice} onChange={(e) => onPrefs({ practice: e.target.checked })} />
+        <span>Crear con las muestras públicas de cada modelo. No gasta saldo ni usa tu prompt.</span>
+      </label>
       <h3>Modelos sin filtro</h3>
       <label className="check">
         <input type="checkbox" checked={prefs.unfiltered} onChange={(e) => onPrefs({ unfiltered: e.target.checked })} />
@@ -136,7 +141,7 @@ export function Viewer({ job, onClose, onContinue, onReuse, onFavorite, onDelete
             <button type="button" className="quiet" onClick={onFavorite}>{job.favorite ? "Quitar de favoritas" : "Marcar favorita"}</button>
             <button type="button" className="quiet" onClick={onDelete}>Borrar</button>
           </div>
-          <small>{new Date(job.createdAt).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })}{job.cost !== undefined && ` · ${money(job.cost)}`}</small>
+          <small>{new Date(job.createdAt).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })}{job.sample ? " · Muestra de MuAPI, no creada con tu prompt" : job.cost !== undefined && ` · ${money(job.cost)}`}</small>
         </div>
       </div>
     </Dialog>

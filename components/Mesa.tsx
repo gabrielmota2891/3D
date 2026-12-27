@@ -33,6 +33,9 @@ export type MesaProps = {
   errors: Record<string, string>;
   sending: boolean;
   isNew: boolean;
+  practice: boolean;
+  hasSample: boolean;
+  onLeavePractice: () => void;
   onTool: (id: string) => void;
   onPickModel: () => void;
   onValue: (name: string, v: Value) => void;
@@ -62,6 +65,9 @@ export function Mesa(p: MesaProps) {
 
   return (
     <section className="mesa" aria-label="Mesa de trabajo">
+      {p.practice && (
+        <p className="practice"><span><b>Modo de prueba.</b> Verás la muestra que publica cada modelo, no el resultado de tu prompt.</span> <button type="button" className="quiet" onClick={p.onLeavePractice}>Salir</button></p>
+      )}
       <div className="mesa-top">
         {p.parent ? (
           <span className="from">
@@ -147,7 +153,7 @@ export function Mesa(p: MesaProps) {
       <div className="go">
         <button type="button" className="create" onClick={p.onCreate} disabled={p.sending || p.loading || !detail || model?.soon}>
           {p.sending ? "Enviando…" : model?.soon ? "Próximamente" : "Crear"}
-          <span>{total === 0 ? "gratis" : `${p.cost === undefined && model?.dynamic ? "desde " : ""}${money(total)}`}</span>
+          <span>{p.practice ? (p.hasSample || p.loading ? "muestra gratis" : "sin muestra") : total === 0 ? "gratis" : `${p.cost === undefined && model?.dynamic ? "desde " : ""}${money(total)}`}</span>
         </button>
         {prompt && <button type="button" className="quiet" onClick={p.onAskAssistant}>Pulir el prompt con el asistente</button>}
       </div>

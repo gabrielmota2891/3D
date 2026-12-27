@@ -16,13 +16,13 @@ const DYES = 6;
 const CHAT = /^(claude|gemini|gpt|grok|deepseek|kimi|qwen|glm|hermes|llama|gemma|mistral|abliterated|venice|mimo|magnum|euryale|anubis|cydonia|nevoria|wayfarer|mythomax|stheno|aion|eva)/;
 const FIRST = toolById("image");
 const newDraft = (dye: number): Draft => ({ tool: FIRST.id, model: FIRST.defaultModel, values: {}, count: 1, strand: uid(), dye });
-type Notice = { text: string; action?: { label: string; run: () => void }; href?: string };
+type Notice = { text: string; offerPractice?: boolean; action?: { label: string; run: () => void }; href?: string };
 
 export default function App() {
   const [ready, setReady] = useState(false);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [chat, setChat] = useState<ChatMessage[]>([]);
-  const [prefs, setPrefs] = useState<Prefs>({ llm: "claude-sonnet-5-6", unfiltered: false, theme: "system" });
+  const [prefs, setPrefs] = useState<Prefs>({ llm: "claude-sonnet-5-6", unfiltered: false, practice: false, theme: "system" });
   const [draft, setDraft] = useState<Draft>(() => ({ ...newDraft(0), strand: "" }));
   const [detail, setDetail] = useState<ModelDetail>();
   const [loading, setLoading] = useState(true);
@@ -53,7 +53,7 @@ export default function App() {
       setBalance(undefined);
       setOpen("settings");
     }
-    setNotice({ text: (e as Error).message, href: code === "NO_CREDIT" ? "https://muapi.ai/topup" : undefined });
+    setNotice({ text: (e as Error).message, offerPractice: code === "NO_CREDIT", href: code === "NO_CREDIT" ? "https://muapi.ai/topup" : undefined });
   }, []);
 
   const refreshBalance = useCallback(async () => {
@@ -94,7 +94,7 @@ export default function App() {
   useEffect(() => {
     const s = loadSaved();
     // Un envío que quedó a medias al cerrar la página no tiene identificador con el que preguntar por él.
-    const restored = s.jobs.map((j) => (j.status === "running" && !j.requestId
+    const restored = s.jobs.filter((j) => !(j.sample && j.status === "running")).map((j) => (j.status === "running" && !j.requestId
       ? { ...j, status: "failed" as const, error: "La página se cerró durante el envío. Mira tu historial en MuAPI por si se llegó a crear." } : j));
     setJobs(restored);
     setChat(s.chat);
@@ -180,7 +180,12 @@ export default function App() {
     const found = validate(detail.fields, draft.values);
     setErrors(found);
     if (Object.keys(found).length) return;
-    if (!connected) {
+    if (prefs.practice) {
+      if (!detail.sample) {
+        setNotice({ text: "MuAPI no publica una muestra de este modelo. Elige otro para seguir probando." });
+        return;
+      }
+    } else if (!connected) {
       setOpen("settings");
       return;
     }
@@ -188,9 +193,15 @@ export default function App() {
     setView("hilos");
     const batch: Job[] = Array.from({ length: draft.count }, (_, i) => ({
       id: uid(), strand: draft.strand, parent: draft.parent, dye: draft.dye, model: draft.model, tool: draft.tool,
-      values: draft.values, status: "running", outputs: [], createdAt: Date.now() + i, cost,
+      values: draft.values, status: "running", outputs: [], createdAt: Date.now() + i, ...(prefs.practice ? { sample: true, cost: 0 } : { cost }),
     }));
     setJobs((all) => [...all, ...batch]);
+    if (prefs.practice) {
+      const { url, kind } = detail.sample!;
+      setTimeout(() => batch.forEach((j) => patch(j.id, { status: "done", outputs: [{ kind, value: url }], finishedAt: Date.now() })), 1400);
+      setSending(false);
+      return;
+    }
     let problem: unknown;
     for (const job of batch) {
       if (problem) break;
@@ -265,6 +276,12 @@ export default function App() {
     });
   }
 
+  function practice(on: boolean) {
+    setPrefs((p) => ({ ...p, practice: on }));
+    setNotice(undefined);
+    setOpen(undefined);
+  }
+
   async function ask(text: string) {
     if (thinking) return;
     if (!connected) {
@@ -278,7 +295,7 @@ export default function App() {
       const { content } = await post<{ content: string }>("chat", {
         messages: next.slice(-20), llm: prefs.llm, tool: draft.tool, model: draft.model, values: draft.values, unfiltered: prefs.unfiltered,
       });
-      setChat([...next, { role: "assistant", content }]);
+      setChat((c) => (c.at(-1)?.content === text ? [...c, { role: "assistant", content }] : c));
       void refreshBalance();
     } catch (e) {
       setChat((c) => (c.at(-1)?.content === text ? c.slice(0, -1) : c));
@@ -319,7 +336,7 @@ export default function App() {
   return (
     <div className="app" data-dye={draft.dye} data-view={view}>
       <header className="bar">
-        <h1>Hebra</h1>
+        <h1>AnVai</h1>
         <nav aria-label="Vistas">
           <button type="button" aria-pressed={view === "mesa"} onClick={() => setView("mesa")}>Mesa</button>
           <button type="button" aria-pressed={view === "hilos"} onClick={() => setView("hilos")}>Hilos{runningCount > 0 && ` (${runningCount})`}</button>
@@ -336,6 +353,7 @@ export default function App() {
         <div className="work">
           <Mesa
             draft={draft} model={model} detail={detail} loading={loading} parent={parent} cost={cost} errors={errors} sending={sending}
+            practice={prefs.practice} hasSample={!!detail?.sample} onLeavePractice={() => practice(false)}
             isNew={!jobs.some((j) => j.strand === draft.strand)}
             onTool={pickTool} onPickModel={() => setOpen("picker")} onValue={setValue} onCount={(count) => setDraft((d) => ({ ...d, count }))}
             onCreate={() => void create()} onNew={newIdea} onFail={fail}
@@ -349,6 +367,7 @@ export default function App() {
         </div>
         <Strands
           jobs={jobs} active={draft.parent} sample={detail?.sample && { model: detail.name, data: detail.sample }}
+          practice={prefs.practice} onPractice={() => practice(true)}
           onOpen={(j) => setViewing(j.id)} onContinue={(j) => setViewing(j.id)}
         />
       </main>
@@ -366,6 +385,7 @@ export default function App() {
         <div className="notice" role="status">
           <span>{notice.text}</span>
           {notice.href && <a href={notice.href} target="_blank" rel="noreferrer">Recargar saldo</a>}
+          {notice.offerPractice && !prefs.practice && <button type="button" onClick={() => practice(true)}>Probar con muestras</button>}
           {notice.action && <button type="button" onClick={() => { notice.action!.run(); setNotice(undefined); }}>{notice.action.label}</button>}
           <button type="button" onClick={() => setNotice(undefined)}>Cerrar</button>
         </div>
