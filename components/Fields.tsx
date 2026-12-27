@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { defaults } from "@/lib/schema";
+import { fit } from "@/lib/upload";
 import type { Field, MediaKind, Value, Values } from "@/lib/types";
 
 const ACCEPT: Record<MediaKind, string> = { image: "image/*", video: "video/*", audio: "audio/*", file: ".zip,application/zip" };
@@ -35,7 +36,7 @@ export function MediaInput({ field, value, error, onChange, onFail }: Props) {
     try {
       for (const file of chosen) {
         const form = new FormData();
-        form.set("file", file);
+        form.set("file", await fit(file, kind));
         const { url } = await api<{ url: string }>("upload", { method: "POST", body: form });
         next = [...next, url];
         put(next);

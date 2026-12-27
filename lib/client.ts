@@ -19,7 +19,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ClientError(0, "Sin conexión con la app. Revisa tu internet.", "OFFLINE");
   }
   const body = await res.json().catch(() => undefined);
-  if (!res.ok) throw new ClientError(res.status, body?.error ?? `Error ${res.status}`, body?.code);
+  if (!res.ok) throw new ClientError(res.status, body?.error ?? (res.status === 413 ? "El archivo es demasiado grande para subirlo. Pega un enlace." : `Error ${res.status}`), body?.code);
   return body as T;
 }
 

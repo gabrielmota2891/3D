@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
+import { uploadLimit } from "./lib/upload.ts";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_UPLOAD_LIMIT: String(uploadLimit(process.env)) },
   async headers() {
     return [
       {

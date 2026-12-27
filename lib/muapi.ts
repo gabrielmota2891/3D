@@ -63,6 +63,9 @@ export async function muapi(path: string, init: RequestInit & { key?: string; ti
 export const postJson = (path: string, data: unknown, opts: { key?: string; timeout?: number } = {}) =>
   muapi(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data), ...opts });
 
+/** El catálogo es público e igual para todos: la red de Vercel lo guarda y evita topar con el límite de MuAPI. */
+export const SHARED = { headers: { "cache-control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" } };
+
 type Entry = Model & { endpoint: string };
 const HOUR = 3_600_000;
 let catalogCache: { at: number; data: Promise<Map<string, Entry>> } | undefined;

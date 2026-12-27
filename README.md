@@ -24,11 +24,21 @@ La clave se guarda en una cookie `httpOnly` del navegador. No hay clave en el se
 
 El **modo de prueba** (en la pantalla inicial o en Ajustes) muestra el resultado de ejemplo que MuAPI publica de cada modelo. Sirve para conocer la app: no usa tu prompt, y el asistente y las subidas siguen necesitando saldo.
 
+## Publicarla en Vercel
+
+1. Con el código ya en la rama `main`, entra en [vercel.com/new](https://vercel.com/new) con tu cuenta de GitHub y elige este repositorio.
+2. Pulsa **Deploy**. Vercel detecta Next.js solo: no hay nada que configurar ni claves que añadir.
+3. Abre la dirección en el móvil, pulsa **Conectar** y pega tu clave. Con «Añadir a pantalla de inicio» se abre como una app.
+
+Cualquiera que tenga la dirección puede abrirla, pero cada persona necesita su propia clave de MuAPI: nadie gasta tu saldo. La página pide a los buscadores que no la muestren.
+
+Opcional: la variable `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` activa la [beta de Vercel](https://vercel.com/changelog/vercel-functions-now-support-request-bodies-up-to-20mib) que sube el límite de archivos a unos 20 MB. Añádela en los ajustes del proyecto y vuelve a desplegar.
+
 ## Límites
 
 - Los hilos y el chat se guardan en el navegador (`localStorage`), no en una base de datos: no se comparten entre dispositivos.
 - Los archivos creados viven en los servidores de MuAPI. Descarga lo que quieras conservar.
-- En Vercel, las subidas que pasan por la app están limitadas a unos 4,5 MB. Para archivos mayores, pega un enlace o usa un servidor propio.
+- En Vercel, las imágenes de más de 4 MB se reducen antes de subir. Para vídeos y audios mayores, pega un enlace.
 
 ## Código
 

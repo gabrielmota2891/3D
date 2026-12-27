@@ -5,6 +5,7 @@ import { errorText, parseResult } from "../lib/result.ts";
 import { carryOver, coerce, defaults, normalizeFields, toPayload, validate } from "../lib/schema.ts";
 import { TOOLS, isUnfiltered, toolForModel } from "../lib/tools.ts";
 import { buildStrands, removePiece } from "../lib/strands.ts";
+import { uploadLimit } from "../lib/upload.ts";
 import type { Job, Model } from "../lib/types.ts";
 
 const video = normalizeFields({
@@ -117,4 +118,11 @@ test("arma los hilos como árboles y no pierde piezas al borrar", () => {
   const after = buildStrands(removePiece(jobs, "b"));
   assert.equal(after[0].roots[0].children[0].job.id, "c");
   assert.equal(buildStrands([j("z", "s", 1, "ausente")])[0].roots.length, 1);
+});
+
+test("el límite de subida respeta el de Vercel", () => {
+  const mb = 1024 * 1024;
+  assert.ok(uploadLimit({ VERCEL: "1" }) < 4.5 * mb);
+  assert.ok(uploadLimit({ VERCEL: "1", VERCEL_SUPPORT_LARGE_REQUEST_BODY: "1" }) < 20 * mb);
+  assert.equal(uploadLimit({}), 100 * mb);
 });

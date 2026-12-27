@@ -5,6 +5,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "AnVai",
   description: "Estudio de imagen, vídeo, audio y 3D con todos los modelos de MuAPI.",
+  robots: { index: false },
+  appleWebApp: { title: "AnVai", capable: true },
 };
 export const viewport: Viewport = {
   width: "device-width",
