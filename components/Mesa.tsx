@@ -70,11 +70,11 @@ export function Mesa(p: MesaProps) {
       )}
       <div className="mesa-top">
         {p.parent ? (
-          <span className="from">
+          <span className="from" data-dye={draft.dye}>
             {parentOut && parentOut.kind !== "text" && <Thumb kind={parentOut.kind} url={parentOut.value} />}
             Sigue el hilo de {pretty(p.parent.model)}
           </span>
-        ) : <span className="from">{p.isNew ? "Hilo nuevo" : "Otra versión en este hilo"}</span>}
+        ) : <span className="from" data-dye={draft.dye}>{p.isNew ? "Hilo nuevo" : "Otra versión en este hilo"}</span>}
         {(!p.isNew || p.parent) && <button type="button" className="quiet" onClick={p.onNew}>Empezar otra idea</button>}
       </div>
 

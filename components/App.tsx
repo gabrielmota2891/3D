@@ -334,9 +334,9 @@ export default function App() {
   const runningCount = jobs.filter((j) => j.status === "running").length;
 
   return (
-    <div className="app" data-dye={draft.dye} data-view={view}>
+    <div className="app" data-dye={0} data-view={view}>
       <header className="bar">
-        <h1>AnVai</h1>
+        <h1>An<span>Vai</span></h1>
         <nav aria-label="Vistas">
           <button type="button" aria-pressed={view === "mesa"} onClick={() => setView("mesa")}>Mesa</button>
           <button type="button" aria-pressed={view === "hilos"} onClick={() => setView("hilos")}>Hilos{runningCount > 0 && ` (${runningCount})`}</button>

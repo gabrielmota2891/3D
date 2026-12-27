@@ -116,7 +116,7 @@ export function Viewer({ job, onClose, onContinue, onReuse, onFavorite, onDelete
   const next = out ? TOOLS.filter((t) => t.accepts === out.kind) : [];
   return (
     <Dialog title={`${toolById(job.tool).label} con ${pretty(job.model)}`} className="viewer" onClose={onClose}>
-      <div className="viewer-in" data-dye={job.dye}>
+      <div className="viewer-in">
         <div className="stage">
           {!out && <p>{job.status === "running" ? "Esta pieza todavía se está cosiendo." : job.error}</p>}
           {out?.kind === "image" && <img src={out.value} alt={prompt.slice(0, 200)} />}
