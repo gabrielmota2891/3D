@@ -179,7 +179,10 @@ export default function App() {
     if (!detail || sending || loading) return;
     const found = validate(detail.fields, draft.values);
     setErrors(found);
-    if (Object.keys(found).length) return;
+    if (Object.keys(found).length) {
+      setNotice({ text: `Revisa estos datos: ${detail.fields.filter((f) => found[f.name]).map((f) => `${f.label} (${found[f.name].toLowerCase()})`).join(", ")}.` });
+      return;
+    }
     if (prefs.practice) {
       if (!detail.sample) {
         setNotice({ text: "MuAPI no publica una muestra de este modelo. Elige otro para seguir probando." });
